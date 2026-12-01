@@ -30,11 +30,12 @@ public class TicketCommandService implements TicketCommandUseCase {
     }
 
     @Override
-    public void create(CreateTicketCommand command) {
+    public Long create(CreateTicketCommand command) {
         Ticket ticket = Ticket.create(command);
         Ticket withIdTicket = port.create(ticket);
 
         logUseCase.saveLog("USER", ActivityCategory.TICKET, "ticket created", "User #" + command.personId() + " created new Ticket #" + withIdTicket.getId() + " priority " + ticket.getPriority());
+        return withIdTicket.getId();
     }
 
     public void addComment(AddTicketCommentCommand command) {

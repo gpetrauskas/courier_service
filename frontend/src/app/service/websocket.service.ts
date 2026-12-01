@@ -22,7 +22,7 @@ export class WebsocketService {
     this.rxStomp = new RxStomp();
 
     const config: RxStompConfig = {
-      brokerURL: "ws://localhost:8080/portfolio",
+      brokerURL: "ws://" + window.location.host + "/portfolio",
       reconnectDelay: 2000,
       heartbeatIncoming: 10000,
       heartbeatOutgoing: 10000

@@ -2,9 +2,10 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { environment } from '../../environments/environment';
-import {Observable, BehaviorSubject, EMPTY, of, finalize, share} from 'rxjs';
+import { Observable, BehaviorSubject, EMPTY, of, finalize, share } from 'rxjs';
 import { catchError, tap, map } from 'rxjs/operators';
-import {AuthStateModel} from "../models/security/auth-state.model";
+import { AuthStateModel } from "../models/security/auth-state.model";
+import {ErrorHandlerService} from "../service/error-handler.service";
 
 @Injectable({
   providedIn: 'root'
@@ -20,7 +21,7 @@ export class AuthService {
   userName$ = this.isAuthenticatedSubject.asObservable().pipe(map(n => n.name));
   authChecked$ = this.authCheckedSubject.asObservable();
 
-  constructor(private http: HttpClient, private router: Router) {
+  constructor(private http: HttpClient, private router: Router, private errorHandler: ErrorHandlerService) {
     Promise.resolve().then(() => this.initAuth().subscribe());
   }
 
@@ -90,6 +91,11 @@ export class AuthService {
     return this.isAuthenticatedSubject.value.role === 'ADMIN';
   }
 
+  endSession(): void {
+    this.clearAuthState();
+    void this.router.navigate(['/']);
+  }
+
   logout(): Observable<any> {
     return this.http.post<any>(`${environment.apiUrl}/api/auth/logout`, {})
     .pipe(
@@ -97,9 +103,8 @@ export class AuthService {
         this.clearAuthState();
         this.router.navigate(['/']);
       }),
-      catchError(() => {
-        this.clearAuthState();
-        this.router.navigate(['/']);
+      catchError((error) => {
+        this.errorHandler.showError(error);
         return EMPTY;
       })
     );

@@ -40,7 +40,7 @@ public class AdminTaskQueryAdapter implements AdminTaskQueryPort {
     public boolean existsActiveByCourierId(Long courierId) {
         return repository.existsByCourierIdAndDeliveryStatusNotIn(
                 courierId,
-                List.of(DeliveryStatus.COMPLETED, DeliveryStatus.CANCELED)
+                List.of(DeliveryStatus.COMPLETED, DeliveryStatus.CANCELED, DeliveryStatus.AT_CHECKPOINT)
         );
     }
 

@@ -7,7 +7,7 @@ import gytis.courier.application.command.UpdateTicketCommand;
 public interface TicketCommandUseCase {
     void addComment(AddTicketCommentCommand command);
     void close(Long ticketId, Long personId);
-    void create(CreateTicketCommand command);
+    Long create(CreateTicketCommand command);
     void update(Long ticketId, UpdateTicketCommand command);
 
 }

@@ -1,7 +1,11 @@
-FROM node:20 AS build
+FROM node:22-alpine AS build
 WORKDIR /app
-COPY . .
-RUN npm install && npm run build
+COPY package.json .
+COPY package-lock.json .
+RUN npm ci
+COPY . /app
+RUN npm run build
 
-FROM nginx:stable-trixie
-COPY --from=build /app/dist/frontend/browser/ /usr/share/nginx/html
+FROM nginx:1.31-alpine
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /app/dist/frontend/browser /usr/share/nginx/html

@@ -3,11 +3,12 @@ package gytis.courier.adapter.in.rest.auth;
 import gytis.courier.adapter.in.rest.auth.dto.AuthMapper;
 import gytis.courier.adapter.in.rest.auth.dto.LoginRequest;
 import gytis.courier.adapter.in.security.AuthenticatedPerson;
+import gytis.courier.adapter.in.security.CookieReader;
 import gytis.courier.application.port.in.auth.AuthTokens;
 import gytis.courier.application.port.in.auth.LoginUseCase;
 import gytis.courier.adapter.in.rest.common.ApiResponse;
 import gytis.courier.application.port.in.auth.RefreshUseCase;
-import gytis.courier.common.CookieUtil;
+import gytis.courier.adapter.in.security.CookieFactory;
 import jakarta.annotation.Nonnull;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
@@ -24,13 +25,15 @@ public class AuthController {
     private final LoginUseCase loginUseCase;
     private final RefreshUseCase refreshUseCase;
     private final AuthMapper mapper;
-    @Value("${jwt.refresh.expiry}")
-    private int refreshExpiry;
+    private final CookieFactory cookieFactory;
+    private final int refreshExpiry;
 
-    public AuthController(LoginUseCase loginUseCase, RefreshUseCase refreshUseCase, AuthMapper mapper) {
+    public AuthController(@Value("${jwt.refresh.expiry}") int refreshExpiry, LoginUseCase loginUseCase, RefreshUseCase refreshUseCase, AuthMapper mapper, CookieFactory cookieFactory) {
         this.loginUseCase = loginUseCase;
         this.refreshUseCase = refreshUseCase;
         this.mapper = mapper;
+        this.cookieFactory = cookieFactory;
+        this.refreshExpiry = refreshExpiry;
     }
 
     @PreAuthorize("isAuthenticated()")
@@ -42,22 +45,22 @@ public class AuthController {
     @PostMapping
     public ResponseEntity<ApiResponse> login(@RequestBody LoginRequest request, HttpServletResponse response) {
         setCookies(loginUseCase.login(mapper.toCommand(request)), response);
-        response.addCookie(CookieUtil.createCsrfCookie(refreshExpiry));
+        response.addCookie(cookieFactory.createCsrfCookie(refreshExpiry));
 
         return ResponseEntity.ok(new ApiResponse("success", "You have successfully logged in"));
     }
 
     @PostMapping("/refresh")
     public ResponseEntity<Void> refresh(@Nonnull HttpServletRequest request, HttpServletResponse response) {
-       String refreshToken = CookieUtil.getToken(request, "refresh");
+       String refreshToken = CookieReader.getToken(request, "refresh");
 
        setCookies(refreshUseCase.refresh(refreshToken), response);
        return ResponseEntity.ok().build();
     }
 
     private void setCookies(AuthTokens tokens, HttpServletResponse response) {
-        Cookie jwt = CookieUtil.createAuthCookie(CookieUtil.JWT, tokens.jwt(), refreshExpiry);
-        Cookie refresh = CookieUtil.createAuthCookie(CookieUtil.REFRESH, tokens.refresh(), refreshExpiry);
+        Cookie jwt = cookieFactory.createAuthCookie(CookieFactory.JWT, tokens.jwt(), refreshExpiry);
+        Cookie refresh = cookieFactory.createAuthCookie(CookieFactory.REFRESH, tokens.refresh(), refreshExpiry);
 
         response.addCookie(jwt);
         response.addCookie(refresh);

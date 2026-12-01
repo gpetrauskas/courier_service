@@ -20,8 +20,6 @@ public class ParcelMaxFailureReachedHandler {
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void handle(ParcelMaxFailuresReachedEvent event) {
-
-        System.out.println("in parcel max failure reached even handler... at the method start... before the try catch...");
         try {
             useCase.create(
                     new CreateNotificationCommand(

@@ -17,18 +17,29 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   const authReq = req.clone({
     withCredentials: true,
-    setHeaders: allowCalls && token ? { 'X-XSRF-TOKEN': token } : {}
+    setHeaders: allowCalls && token ? {'X-XSRF-TOKEN': token} : {}
   });
+
   return next(authReq).pipe(
-    catchError((err) => {
-      if (err.status === HttpStatusCode.Unauthorized) {
-        return authService.refresh().pipe(
-          mergeMap(() => next(authReq)),
-          catchError(() => authService.logout())
-        )
-      } else {
+    catchError(err => {
+      if (req.url.includes("/api/auth/refresh") || req.url.includes("/api/auth/logout")) {
         return throwError(() => err);
       }
+      if (err.status !== HttpStatusCode.Unauthorized) {
+        return throwError(() => err);
+      }
+
+      return authService.refresh().pipe(
+        catchError(refreshErr => {
+          if (refreshErr.status !== HttpStatusCode.Unauthorized) {
+            return throwError(() => refreshErr);
+          }
+
+          authService.endSession();
+          return throwError(() => err);
+        }),
+        mergeMap(() => next(authReq))
+      )
     })
   )
 }

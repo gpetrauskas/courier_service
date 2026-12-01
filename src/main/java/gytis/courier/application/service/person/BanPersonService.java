@@ -1,6 +1,7 @@
 package gytis.courier.application.service.person;
 
 import gytis.courier.application.port.in.person.BanPersonUseCase;
+import gytis.courier.application.port.out.DemoModePort;
 import gytis.courier.application.port.out.person.BanHistoryPort;
 import gytis.courier.application.port.out.person.PersonCommandPort;
 import gytis.courier.application.readmodel.person.BanHistoryReadModel;
@@ -18,15 +19,19 @@ public class BanPersonService implements BanPersonUseCase {
     private final PersonCommandPort managementPort;
     private final BanHistoryPort banPort;
     private final ActivityLogService logService;
+    private final DemoModePort demo;
 
-    public BanPersonService(PersonCommandPort managementPort, BanHistoryPort banPort, ActivityLogService logService) {
+    public BanPersonService(PersonCommandPort managementPort, BanHistoryPort banPort, ActivityLogService logService, DemoModePort demo) {
         this.managementPort = managementPort;
         this.banPort = banPort;
         this.logService = logService;
+        this.demo = demo;
     }
 
     @Override
     public String banUnban(Long id, String reason, String adminEmail) {
+        demo.blockInDemo();
+
         Person p = managementPort.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
         p.banUnban();
