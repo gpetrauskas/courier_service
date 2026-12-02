@@ -24,19 +24,19 @@ import java.util.UUID;
 public class JwtService {
     private static final Logger logger = LoggerFactory.getLogger(JwtService.class);
     private final SecretKey key;
-    private final long refreshExpiryMillis;
-    private final long accessExpiryMillis;
+    private final long refreshExpirySeconds;
+    private final long accessExpirySeconds;
 
-    public JwtService(@Value("${jwt.secret}") String secretKey, @Value("${jwt.refresh.expiry}") long refreshExpiryMillis, @Value("${jwt.access.expiry}") long accessExpiryMillis) {
+    public JwtService(@Value("${jwt.secret}") String secretKey, @Value("${jwt.refresh.expiry}") long refreshExpirySeconds, @Value("${jwt.access.expiry}") long accessExpirySeconds) {
         byte[] bytes = secretKey.getBytes();
         key = Keys.hmacShaKeyFor(bytes);
-        this.refreshExpiryMillis = refreshExpiryMillis;
-        this.accessExpiryMillis = accessExpiryMillis;
+        this.refreshExpirySeconds = refreshExpirySeconds;
+        this.accessExpirySeconds = accessExpirySeconds;
     }
 
     public String createToken(Long id, String email, String role, String name) {
         Instant now = Instant.now();
-        Instant expiry = now.plusSeconds(accessExpiryMillis);
+        Instant expiry = now.plusSeconds(accessExpirySeconds);
         return Jwts.builder()
                 .claim("id", id)
                 .subject(email)
@@ -51,7 +51,7 @@ public class JwtService {
 
     public RefreshTokenResult createRefreshToken(Long id) {
         Instant now = Instant.now();
-        Instant expiry = now.plusSeconds(refreshExpiryMillis);
+        Instant expiry = now.plusSeconds(refreshExpirySeconds);
 
         String jti = UUID.randomUUID().toString();
 
