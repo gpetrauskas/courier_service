@@ -1,6 +1,6 @@
 package gytis.courier.domain.address;
 
-import gytis.courier.exception.InvalidAddressException;
+import gytis.courier.domain.exception.InvalidAddressException;
 
 import java.util.regex.Pattern;
 

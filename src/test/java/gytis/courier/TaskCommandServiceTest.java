@@ -14,7 +14,7 @@ import gytis.courier.domain.event.CourierChangeEvent;
 import gytis.courier.domain.order.ParcelStatus;
 import gytis.courier.domain.task.*;
 
-import gytis.courier.exception.ResourceNotFoundException;
+import gytis.courier.domain.exception.ResourceNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;

@@ -6,13 +6,16 @@ import gytis.courier.application.port.out.DomainEventPublisher;
 import gytis.courier.application.port.out.delivery.DeliveryOptionCommandPort;
 import gytis.courier.application.port.out.order.OrderCommandPort;
 import gytis.courier.domain.activitylog.ActivityCategory;
+import gytis.courier.domain.address.AddressChange;
 import gytis.courier.domain.delivery.DeliveryOption;
 import gytis.courier.domain.order.Order;
-import gytis.courier.domain.order.OrderAddressSectionUpdateCommand;
-import gytis.courier.domain.order.OrderSectionUpdateCommand;
-import gytis.courier.domain.order.ParcelSectionUpdateCommand;
-import gytis.courier.exception.ResourceNotFoundException;
+import gytis.courier.application.command.OrderAddressSectionUpdateCommand;
+import gytis.courier.application.command.OrderSectionUpdateCommand;
+import gytis.courier.application.command.ParcelSectionUpdateCommand;
+import gytis.courier.domain.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
+
+import java.util.Objects;
 
 @Service
 public class AdminOrderUpdateService implements AdminOrderUpdateUseCase {
@@ -52,10 +55,12 @@ public class AdminOrderUpdateService implements AdminOrderUpdateUseCase {
 
     @Override
     public void parcelSectionUpdate(Long id, ParcelSectionUpdateCommand command) {
+        Objects.requireNonNull(command);
+
         Order order = commandPort.getWithParcel(id)
                         .orElseThrow(() -> new ResourceNotFoundException("Order not found"));
 
-        order.updateParcelSection(command);
+        order.updateParcelSection(command.contents(), command.status());
         commandPort.save(order);
 
         logUseCase.saveLog("ADMIN",ActivityCategory.ORDER,  "parcel update", "Order#" + id + " parcel data updated");
@@ -63,10 +68,14 @@ public class AdminOrderUpdateService implements AdminOrderUpdateUseCase {
 
     @Override
     public void orderAddressSectionUpdate(Long id, OrderAddressSectionUpdateCommand command) {
+        Objects.requireNonNull(command);
+        AddressChange change = command.toChanges();
+
         Order order = commandPort.getWithParcelAndAddresses(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Order not found"));
 
-        var maybeEvent = order.updateAddress(command);
+
+        var maybeEvent = order.updateAddress(change, command.selectedAddress());
         maybeEvent.ifPresent(eventPublisher::publish);
 
         commandPort.save(order);

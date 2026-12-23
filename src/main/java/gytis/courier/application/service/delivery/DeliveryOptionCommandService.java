@@ -9,6 +9,8 @@ import gytis.courier.domain.activitylog.ActivityCategory;
 import gytis.courier.domain.delivery.DeliveryOption;
 import org.springframework.stereotype.Service;
 
+import java.util.Objects;
+
 @Service
 public class DeliveryOptionCommandService implements AddDeliveryOptionUseCase, UpdateDeliveryOptionUseCase, DeleteDeliveryOptionUseCase {
     private final DeliveryOptionCommandPort port;
@@ -21,8 +23,9 @@ public class DeliveryOptionCommandService implements AddDeliveryOptionUseCase, U
 
     @Override
     public void updateDeliveryMethod(UpdateDeliveryOptionCommand command) {
+        Objects.requireNonNull(command);
         DeliveryOption old = port.findById(command.id());
-        DeliveryOption updated = old.update(command);
+        DeliveryOption updated = old.update(command.name(), command.description(), command.price());
 
         if (old == updated) {
             throw new IllegalArgumentException("Nothing was updated");
@@ -35,7 +38,9 @@ public class DeliveryOptionCommandService implements AddDeliveryOptionUseCase, U
 
     @Override
     public void add(CreateDeliveryOptionCommand command) {
-        DeliveryOption newOption = DeliveryOption.create(command);
+        Objects.requireNonNull(command);
+
+        DeliveryOption newOption = DeliveryOption.create(command.name(), command.description(), command.price(), command.disabled());
         port.create(newOption);
 
         logUseCase.saveLog("ADMIN", ActivityCategory.SETTINGS, "option added", newOption.name() + " option added");

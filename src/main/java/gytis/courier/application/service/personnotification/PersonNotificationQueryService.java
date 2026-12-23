@@ -5,7 +5,7 @@ import gytis.courier.application.common.PageQueryDirection;
 import gytis.courier.application.common.PersonNotificationPageResult;
 import gytis.courier.application.port.in.personnotification.PersonNotificationQueryUseCase;
 import gytis.courier.application.port.out.personnotification.PersonNotificationQueryPort;
-import gytis.courier.exception.ResourceNotFoundException;
+import gytis.courier.domain.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 
 @Service

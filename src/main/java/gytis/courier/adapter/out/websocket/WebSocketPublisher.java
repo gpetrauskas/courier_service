@@ -2,9 +2,9 @@ package gytis.courier.adapter.out.websocket;
 
 import gytis.courier.application.port.out.websocket.WebSocketPublisherPort;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
-import org.springframework.stereotype.Service;
+import org.springframework.stereotype.Component;
 
-@Service
+@Component
 public class WebSocketPublisher implements WebSocketPublisherPort {
     private final SimpMessagingTemplate template;
 

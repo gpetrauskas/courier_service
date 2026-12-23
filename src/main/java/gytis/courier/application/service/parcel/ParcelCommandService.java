@@ -8,7 +8,7 @@ import gytis.courier.domain.activitylog.ActivityCategory;
 import gytis.courier.domain.order.ParcelStatus;
 import gytis.courier.domain.order.Parcel;
 import gytis.courier.domain.task.ParcelStatusUpdate;
-import gytis.courier.exception.ResourceNotFoundException;
+import gytis.courier.domain.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

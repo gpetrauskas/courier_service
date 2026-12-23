@@ -1,8 +1,8 @@
 package gytis.courier.application.port.in.order;
 
-import gytis.courier.domain.order.OrderAddressSectionUpdateCommand;
-import gytis.courier.domain.order.OrderSectionUpdateCommand;
-import gytis.courier.domain.order.ParcelSectionUpdateCommand;
+import gytis.courier.application.command.OrderAddressSectionUpdateCommand;
+import gytis.courier.application.command.OrderSectionUpdateCommand;
+import gytis.courier.application.command.ParcelSectionUpdateCommand;
 
 public interface AdminOrderUpdateUseCase {
     void updateOrderSection(Long id, OrderSectionUpdateCommand command);

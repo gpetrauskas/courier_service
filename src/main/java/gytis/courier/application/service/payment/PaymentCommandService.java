@@ -1,16 +1,17 @@
 package gytis.courier.application.service.payment;
 
 import gytis.courier.application.command.PaymentCommand;
+import gytis.courier.application.command.PaymentMethodCommand;
 import gytis.courier.application.command.PaymentSectionUpdateCommand;
 import gytis.courier.application.port.in.activityLog.ActivityLogUseCase;
 import gytis.courier.application.port.in.payment.CancelPaymentUseCase;
 import gytis.courier.application.port.in.payment.CreatePaymentUseCase;
 import gytis.courier.application.port.in.payment.PayUseCase;
 import gytis.courier.application.port.in.payment.PaymentUpdateUseCase;
+import gytis.courier.application.port.in.paymentmethod.PaymentMethodDomainQueryUseCase;
 import gytis.courier.application.port.in.person.SaveNewPaymentMethodUseCase;
 import gytis.courier.application.port.out.DomainEventPublisher;
 import gytis.courier.application.port.out.payment.PaymentCommandPort;
-import gytis.courier.application.port.out.paymentmethod.PaymentMethodCommandPort;
 import gytis.courier.application.readmodel.payment.PayReadModel;
 import gytis.courier.application.result.PaymentResult;
 import gytis.courier.domain.activitylog.ActivityCategory;
@@ -19,12 +20,11 @@ import gytis.courier.domain.payment.Payment;
 import gytis.courier.domain.payment.PaymentAttempt;
 import gytis.courier.domain.payment.PaymentAttemptStatus;
 import gytis.courier.domain.payment.method.PaymentMethod;
-import gytis.courier.exception.ResourceNotFoundException;
+import gytis.courier.domain.exception.ResourceNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.math.BigDecimal;
 import java.util.Optional;
@@ -33,18 +33,18 @@ import java.util.Optional;
 public class PaymentCommandService implements CreatePaymentUseCase, CancelPaymentUseCase, PayUseCase, PaymentUpdateUseCase {
     private final PaymentCommandPort paymentPort;
     private final Logger logger = LoggerFactory.getLogger(PaymentCommandService.class);
-    private final PaymentMethodCommandPort methodCommandPort;
     private final PaymentAttemptStarter attemptStarter;
+    private final PaymentMethodDomainQueryUseCase getPaymentMethodUseCase;
     private final SaveNewPaymentMethodUseCase newPaymentMethodUseCase;
     private final PaymentProcessorFactory processorFactory;
     private final DomainEventPublisher eventPublisher;
     private final PaymentMethodFactory methodFactory;
     private final ActivityLogUseCase logUseCase;
 
-    public PaymentCommandService(PaymentCommandPort paymentPort, PaymentMethodCommandPort methodCommandPort, PaymentAttemptStarter attemptStarter, SaveNewPaymentMethodUseCase newPaymentMethodUseCase,
+    public PaymentCommandService(PaymentCommandPort paymentPort, PaymentAttemptStarter attemptStarter, PaymentMethodDomainQueryUseCase getPaymentMethodUseCase, SaveNewPaymentMethodUseCase newPaymentMethodUseCase,
                                  PaymentProcessorFactory processorFactory, DomainEventPublisher eventPublisher, PaymentMethodFactory methodFactory, ActivityLogUseCase logUseCase) {
         this.paymentPort = paymentPort;
-        this.methodCommandPort = methodCommandPort;
+        this.getPaymentMethodUseCase = getPaymentMethodUseCase;
         this.attemptStarter = attemptStarter;
         this.newPaymentMethodUseCase = newPaymentMethodUseCase;
         this.processorFactory = processorFactory;
@@ -61,26 +61,11 @@ public class PaymentCommandService implements CreatePaymentUseCase, CancelPaymen
     @Override
     @Transactional
     public PayReadModel pay(PaymentCommand command) {
-        System.out.println("Thread enters pay" + Thread.currentThread().getName());
-
-        PaymentMethod method;
-        if (command.existingMethodId() != null) {
-            method = methodCommandPort.findByIdAndUserId(command.existingMethodId(), command.userId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Payment method not found"));
-        } else {
-            method = methodFactory.from(command.command());
-        }
-        System.out.println(TransactionSynchronizationManager.isActualTransactionActive());
-        System.out.println("Thread before calling starter" + Thread.currentThread().getName());
+        PaymentMethod method = fetchExistingOrCreateNewMethod(command.existingMethodId(), command.command(), command.userId());
         Payment payment = attemptStarter.start(command.orderId(), method.providerType());
-        System.out.println("Thread in pay after starter " + Thread.currentThread().getName() + " " + payment.getId() + " " + payment.getStatus());
-
         PaymentResult result = processorFactory.getProcessor(method).process(method, command.cvc());
 
-        System.out.println("Thread after precessor" + Thread.currentThread().getName() + " " + payment.getId() + " " + payment.getStatus());
-
         var maybeEvent = completeAttempt(payment, result);
-
         saveCompletedAttempt(payment, result, command.orderId());
         maybeEvent.ifPresent(eventPublisher::publish);
 
@@ -92,7 +77,6 @@ public class PaymentCommandService implements CreatePaymentUseCase, CancelPaymen
             logUseCase.saveLog("USER", ActivityCategory.PAYMENT, "pay", "Payment #" + payment.getId() + "failed - " + result.failureReason());
         }
 
-        System.out.println(result.success() + " result");
         return new PayReadModel(
                 result.providerType().name(),
                 result.transactionId(),
@@ -119,7 +103,13 @@ public class PaymentCommandService implements CreatePaymentUseCase, CancelPaymen
         payment.cancel();
         paymentPort.update(payment);
 
-        logUseCase.saveLog("USER", ActivityCategory.PAYMENT, "order cancel", "Payment#" + payment.getId() + " canceled by event handler (order#" + orderId + " cancel)");
+        logUseCase.saveLog("SYSTEM", ActivityCategory.PAYMENT, "order cancel", "Payment#" + payment.getId() + " canceled by event handler (order#" + orderId + " cancel)");
+    }
+
+    private PaymentMethod fetchExistingOrCreateNewMethod(Long existingMethodId, PaymentMethodCommand command, Long userId) {
+        return existingMethodId != null
+                ? getPaymentMethodUseCase.findByIdAndUserId(existingMethodId, userId)
+                : methodFactory.from(command);
     }
 
     private Optional<DomainEvent> completeAttempt(Payment payment, PaymentResult result) {
@@ -127,20 +117,10 @@ public class PaymentCommandService implements CreatePaymentUseCase, CancelPaymen
             PaymentAttempt attempt = payment.getPaymentAttempts().stream()
                     .filter(pa -> pa.getStatus().equals(PaymentAttemptStatus.PENDING))
                     .findFirst().orElseThrow(() -> new ResourceNotFoundException("Attempt not found"));
-            try {
-                return payment.completeAttempt(attempt, result);
-            } catch (Exception e) {
-                if (result.success()) {
-                    attempt.markSuccess(result.transactionId());
-                } else {
-                    attempt.markFailure(result.failureReason());
-                }
 
-                paymentPort.update(payment);
-                throw e;
-            }
+            return payment.completeAttempt(attempt, result.success(), result.transactionId(), result.failureReason());
         } catch (Exception e) {
-            logger.error("CRITICAL: charge result could not be saved. Payment #{}, orderId {}, provider {}, transactionId {}, success {} ",
+            logger.error("CRITICAL: charge result could not be applied. Payment #{}, orderId {}, provider {}, transactionId {}, success {} ",
                     payment.getId(), payment.getOrderId(), result.providerType(), result.transactionId(), result.success(), e);
             throw e;
         }

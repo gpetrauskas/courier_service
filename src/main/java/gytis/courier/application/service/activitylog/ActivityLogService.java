@@ -7,12 +7,16 @@ import gytis.courier.application.port.out.websocket.WebSocketPublisherPort;
 import gytis.courier.common.SecurityUtils;
 import gytis.courier.domain.activitylog.ActivityCategory;
 import gytis.courier.domain.activitylog.ActivityLog;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.security.core.parameters.P;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class ActivityLogService implements ActivityLogUseCase {
+    private static final Logger log = LoggerFactory.getLogger(ActivityLogService.class);
     private final ActivityLogPort port;
     private final WebSocketPublisherPort wsPort;
 
@@ -22,6 +26,7 @@ public class ActivityLogService implements ActivityLogUseCase {
     }
 
     @Override
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void saveLog(String role, ActivityCategory category, String action, String description) {
         String userEmail = SecurityUtils.getCurrentPersonEmail();
 
@@ -37,6 +42,10 @@ public class ActivityLogService implements ActivityLogUseCase {
     }
 
     private void publishToWs(ActivityCategory category) {
-        wsPort.broadcast(WebSocketDestinations.ACTIVITY + "/" + category, "activity updated");
+        try {
+            wsPort.broadcast(WebSocketDestinations.ACTIVITY + "/" + category, "activity updated");
+        } catch (Exception e) {
+            log.warn("Websocket broadcast failed", e);
+        }
     }
 }

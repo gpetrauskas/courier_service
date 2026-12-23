@@ -1,11 +1,10 @@
 package gytis.courier.domain.payment;
 
-import gytis.courier.application.result.PaymentResult;
 import gytis.courier.domain.event.DomainEvent;
 import gytis.courier.domain.event.PaymentConfirmedEvent;
 import gytis.courier.domain.event.PaymentFailedEvent;
-import gytis.courier.exception.InvalidStateTransitionException;
-import gytis.courier.exception.PaymentStateException;
+import gytis.courier.domain.exception.InvalidStateTransitionException;
+import gytis.courier.domain.exception.PaymentStateException;
 
 import java.math.BigDecimal;
 import java.util.*;
@@ -66,15 +65,14 @@ public class Payment {
         return attempt;
     }
 
-    public Optional<DomainEvent> completeAttempt(PaymentAttempt attempt, PaymentResult result) {
+    public Optional<DomainEvent> completeAttempt(PaymentAttempt attempt, boolean success, String txId, String failureReason) {
         Objects.requireNonNull(attempt);
-        Objects.requireNonNull(result);
 
-        if (result.success()) {
-            attempt.markSuccess(result.transactionId());
+        if (success) {
+            attempt.markSuccess(txId);
             return Optional.of(markAsPaid());
         } else {
-            attempt.markFailure(result.failureReason());
+            attempt.markFailure(failureReason);
             if (this.getPaymentAttempts().size() >= 5) {
                 return Optional.of(markAsFailed());
             }

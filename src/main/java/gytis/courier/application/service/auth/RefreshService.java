@@ -8,7 +8,7 @@ import gytis.courier.application.port.out.auth.TokenValidatorPort;
 import gytis.courier.application.port.out.person.PersonCommandPort;
 import gytis.courier.domain.person.Person;
 import gytis.courier.domain.refresh.RefreshToken;
-import gytis.courier.exception.ResourceNotFoundException;
+import gytis.courier.domain.exception.ResourceNotFoundException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

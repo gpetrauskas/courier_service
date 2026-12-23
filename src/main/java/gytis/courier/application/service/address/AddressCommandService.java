@@ -13,6 +13,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Objects;
+
 @Service
 public class AddressCommandService implements UpdateAddressUseCase, DeleteAddressUseCase {
     private static final Logger logger = LoggerFactory.getLogger(AddressCommandService.class);
@@ -27,8 +29,10 @@ public class AddressCommandService implements UpdateAddressUseCase, DeleteAddres
     @Override
     @Transactional
     public void updateAddress(PartialAddressUpdateCommand command, Long addressId, Long userId) {
+        Objects.requireNonNull(command);
         Address address = findAddressForCurrentPerson(addressId, userId);
-        address.partialUpdate(command);
+        address.partialUpdate(command.name(), command.street(), command.houseNumber(), command.flatNumber(),
+                command.city(), command.postCode(), command.phoneNumber());
 
         port.save(address);
         logger.info("updated address with id: {}", addressId);

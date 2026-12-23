@@ -1,7 +1,5 @@
 package gytis.courier.domain.delivery;
 
-import gytis.courier.application.service.delivery.CreateDeliveryOptionCommand;
-import gytis.courier.application.service.delivery.UpdateDeliveryOptionCommand;
 import gytis.courier.domain.person.Role;
 
 import java.math.BigDecimal;
@@ -14,8 +12,8 @@ public record DeliveryOption(Long id, String name, String description, BigDecima
         validatePrice(price);
     }
 
-    public static DeliveryOption create(CreateDeliveryOptionCommand command) {
-        return new DeliveryOption(null, command.name(), command.description(), command.price(), command.disabled());
+    public static DeliveryOption create(String name, String description, BigDecimal price, boolean disabled) {
+        return new DeliveryOption(null, name, description, price, disabled);
     }
 
     public DeliveryOption disable() {
@@ -24,10 +22,10 @@ public record DeliveryOption(Long id, String name, String description, BigDecima
                 : new DeliveryOption(this.id, this.name, this.description, this.price, true);
     }
 
-    public DeliveryOption update(UpdateDeliveryOptionCommand command) {
-        String newName = command.name() != null ? command.name() : this.name;
-        String newDescription = command.description() != null ? command.description() : this.description;
-        BigDecimal newPrice = command.price() != null ? command.price() : this.price;
+    public DeliveryOption update(String name, String description, BigDecimal price) {
+        String newName = name != null ? name : this.name;
+        String newDescription = description != null ? description : this.description;
+        BigDecimal newPrice = price != null ? price : this.price;
 
         if (Objects.equals(newName, this.name)
                 && Objects.equals(newDescription, this.description)

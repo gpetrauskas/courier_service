@@ -5,7 +5,7 @@ import gytis.courier.application.port.out.notification.NotificationDeliveryPort;
 import gytis.courier.application.port.out.websocket.WebSocketPublisherPort;
 import gytis.courier.domain.notification.Notification;
 import gytis.courier.domain.notification.NotificationTarget;
-import gytis.courier.exception.ResourceNotFoundException;
+import gytis.courier.domain.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Component;
 
 import java.util.List;

@@ -11,7 +11,7 @@ import gytis.courier.application.readmodel.person.AdminUserStatsReadModel;
 import gytis.courier.application.readmodel.person.MyInfoReadModel;
 import gytis.courier.domain.common.StatsPeriod;
 import gytis.courier.domain.person.Role;
-import gytis.courier.exception.ResourceNotFoundException;
+import gytis.courier.domain.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.time.Clock;

@@ -9,7 +9,7 @@ import gytis.courier.application.readmodel.task.CTaskListReadModel;
 import gytis.courier.application.readmodel.task.CTaskHistoryReadModel;
 import gytis.courier.application.readmodel.task.CTaskReadModel;
 import gytis.courier.domain.task.DeliveryStatus;
-import gytis.courier.exception.ResourceNotFoundException;
+import gytis.courier.domain.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.util.Set;

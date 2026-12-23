@@ -4,7 +4,7 @@ import gytis.courier.application.port.in.delivery.DeliveryOptionQueryUseCase;
 import gytis.courier.application.port.out.delivery.DeliveryOptionQueryPort;
 import gytis.courier.application.readmodel.deliveryoption.DeliveryOptionReadModel;
 import gytis.courier.domain.delivery.DeliveryGroup;
-import gytis.courier.exception.ResourceNotFoundException;
+import gytis.courier.domain.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.util.EnumMap;

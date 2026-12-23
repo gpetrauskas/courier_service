@@ -5,7 +5,7 @@ import gytis.courier.application.command.PasswordChangeCommand;
 import gytis.courier.application.port.out.DemoModePort;
 import gytis.courier.application.port.out.person.PersonCommandPort;
 import gytis.courier.domain.person.Person;
-import gytis.courier.exception.ResourceNotFoundException;
+import gytis.courier.domain.exception.ResourceNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 

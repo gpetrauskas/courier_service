@@ -1,4 +1,4 @@
-package gytis.courier.exception;
+package gytis.courier.domain.exception;
 
 public class InvalidStateTransitionException extends RuntimeException {
     public InvalidStateTransitionException(String message) {

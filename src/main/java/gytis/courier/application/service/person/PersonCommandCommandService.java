@@ -6,8 +6,10 @@ import gytis.courier.application.port.out.DemoModePort;
 import gytis.courier.application.port.out.person.PersonCommandPort;
 import gytis.courier.domain.person.DeletionPolicy;
 import gytis.courier.domain.person.Person;
-import gytis.courier.exception.ResourceNotFoundException;
+import gytis.courier.domain.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
+
+import java.util.Objects;
 
 @Service
 public class PersonCommandCommandService implements PersonCommandUseCase {
@@ -23,12 +25,14 @@ public class PersonCommandCommandService implements PersonCommandUseCase {
 
     @Override
     public void updatePersonDetails(UpdatePersonCommand command, Long id) {
+        Objects.requireNonNull(command);
+
         demo.blockInDemo();
 
         Person person = managementPort.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("No person found"));
 
-        person.update(command);
+        person.update(command.name(), command.email(), command.phoneNumber());
 
         managementPort.save(person);
     }

@@ -21,13 +21,11 @@ export class WebsocketService {
 
     this.rxStomp = new RxStomp();
 
-    const location = window.location.host;
+    const host = window.location.host;
     const protocol = window.location.protocol === "http:" ? "ws://" : "wss://";
 
-    console.log(protocol + " cia wsp");
-
     const config: RxStompConfig = {
-      brokerURL: protocol + location + "/portfolio",
+      brokerURL: protocol + host + "/portfolio",
       reconnectDelay: 2000,
       heartbeatIncoming: 10000,
       heartbeatOutgoing: 10000

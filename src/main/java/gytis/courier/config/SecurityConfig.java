@@ -10,6 +10,7 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.authentication.logout.LogoutHandler;
 import org.springframework.web.cors.CorsConfigurationSource;
 
 @Configuration
@@ -28,7 +29,7 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity httpSecurity, CorsConfigurationSource corsConfigurationSource) throws Exception {
+    public SecurityFilterChain filterChain(HttpSecurity httpSecurity, CorsConfigurationSource corsConfigurationSource, LogoutHandler logoutHandler) throws Exception {
         httpSecurity
                 .cors(cors ->
                         cors.configurationSource(corsConfigurationSource))
@@ -51,6 +52,7 @@ public class SecurityConfig {
                 .logout((logout) ->
                         logout
                                 .logoutUrl("/api/auth/logout")
+                                .addLogoutHandler(logoutHandler)
                                 .deleteCookies("jwt")
                                 .deleteCookies("refresh")
                                 .clearAuthentication(true)

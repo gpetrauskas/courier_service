@@ -1,6 +1,5 @@
 package gytis.courier.domain.person;
 
-import gytis.courier.application.command.UpdatePersonCommand;
 import gytis.courier.domain.personnotification.PersonNotification;
 
 import java.time.LocalDateTime;
@@ -67,11 +66,10 @@ public abstract class Person {
         this.phoneNumber = phoneNumber;
     }
 
-    public void update(UpdatePersonCommand command) {
-        Objects.requireNonNull(command);
-        if (command.name() != null && !command.name().isBlank()) updateName(command.name());
-        if (command.email() != null) updateEmail((command.email()));
-        if (command.phoneNumber() != null) updatePhoneNumber(command.phoneNumber());
+    public void update(String name, Email email, PhoneNumber phoneNumber) {
+        if (name != null && !name.isBlank()) updateName(name);
+        if (email != null) updateEmail(email);
+        if (phoneNumber != null) updatePhoneNumber(phoneNumber);
     }
 
     public void updateName(String name) {

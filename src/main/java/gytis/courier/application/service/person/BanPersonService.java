@@ -9,7 +9,7 @@ import gytis.courier.application.service.activitylog.ActivityLogService;
 import gytis.courier.domain.activitylog.ActivityCategory;
 import gytis.courier.domain.banhistory.BanHistory;
 import gytis.courier.domain.person.Person;
-import gytis.courier.exception.ResourceNotFoundException;
+import gytis.courier.domain.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;

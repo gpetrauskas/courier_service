@@ -3,8 +3,8 @@ package gytis.courier;
 import gytis.courier.application.result.PaymentResult;
 import gytis.courier.domain.event.DomainEvent;
 import gytis.courier.domain.payment.*;
-import gytis.courier.exception.InvalidStateTransitionException;
-import gytis.courier.exception.PaymentStateException;
+import gytis.courier.domain.exception.InvalidStateTransitionException;
+import gytis.courier.domain.exception.PaymentStateException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -51,7 +51,7 @@ public class PaymentTest {
         PaymentAttempt attempt = payment.startAttempt(ProviderType.CREDIT_CARD);
         PaymentResult result = new PaymentResult(attempt.getProvider(), "tx_id_123", true, "", true, "token_123");
 
-        Optional<DomainEvent> event = payment.completeAttempt(attempt, result);
+        Optional<DomainEvent> event = payment.completeAttempt(attempt, true, result.transactionId(), result.failureReason());
 
         assertEquals(PaymentAttemptStatus.SUCCESS, attempt.getStatus());
         assertTrue(event.isPresent());

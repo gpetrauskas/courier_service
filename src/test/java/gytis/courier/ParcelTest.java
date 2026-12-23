@@ -1,5 +1,6 @@
 package gytis.courier;
 
+import gytis.courier.application.command.ParcelSectionUpdateCommand;
 import gytis.courier.domain.order.*;
 import jakarta.validation.ValidationException;
 import org.junit.jupiter.api.BeforeEach;
@@ -59,7 +60,7 @@ public class ParcelTest {
         parcel.markAsPickingUp();
         ParcelSectionUpdateCommand command = new ParcelSectionUpdateCommand(ParcelStatus.PICKED_UP, "something");
 
-        parcel.updateSection(command);
+        parcel.updateSection(command.contents(), command.status());
 
         assertEquals(command.status(), parcel.getStatus());
         assertEquals(command.contents(), parcel.getContents());
@@ -69,7 +70,7 @@ public class ParcelTest {
     void throwsOnParcelUpdateStatusChangeWhenTransitionNotAllowed() {
         ParcelSectionUpdateCommand command = new ParcelSectionUpdateCommand(ParcelStatus.PICKED_UP, null);
 
-        assertThrows(ValidationException.class, () -> parcel.updateSection(command));
+        assertThrows(ValidationException.class, () -> parcel.updateSection(command.contents(), command.status()));
     }
 
     @Test

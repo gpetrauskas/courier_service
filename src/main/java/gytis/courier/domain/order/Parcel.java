@@ -157,14 +157,12 @@ public class Parcel {
         this.contents = newContent;
     }
 
-    public void updateSection(ParcelSectionUpdateCommand command) {
-        Objects.requireNonNull(command);
-
-        if (command.status() != null) {
-            changeStatus(command.status());
+    public void updateSection(String contents, ParcelStatus status) {
+        if (status != null) {
+            changeStatus(status);
         }
-        if (command.contents() != null) {
-            changeContents(command.contents());
+        if (contents != null) {
+            changeContents(contents);
         }
     }
 

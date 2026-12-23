@@ -11,8 +11,8 @@ import gytis.courier.application.port.out.task.TaskCommandPort;
 import gytis.courier.application.service.activitylog.ActivityLogService;
 import gytis.courier.application.service.person.CourierCommandService;
 import gytis.courier.domain.activitylog.ActivityCategory;
+import gytis.courier.domain.exception.ResourceNotFoundException;
 import gytis.courier.domain.task.*;
-import gytis.courier.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

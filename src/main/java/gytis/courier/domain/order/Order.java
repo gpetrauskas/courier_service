@@ -1,5 +1,6 @@
 package gytis.courier.domain.order;
 
+import gytis.courier.domain.address.AddressChange;
 import gytis.courier.domain.delivery.DeliveryOption;
 
 import gytis.courier.domain.event.OrderAddressUpdatedEvent;
@@ -138,17 +139,19 @@ public class Order {
         parcel.markAsPickingUp();
     }
 
-    public Optional<OrderAddressUpdatedEvent> updateAddress(OrderAddressSectionUpdateCommand command) {
+    public Optional<OrderAddressUpdatedEvent> updateAddress(AddressChange change, String selectedAddress) {
         this.parcel.isAddressEditable();
 
-        OrderAddress updatedAddress = (Objects.equals(command.selectedAddress(), "senderSection"))
+        OrderAddress updatedAddress = (Objects.equals(selectedAddress, "senderSection"))
                 ? this.senderAddress
                 : this.recipientAddress;
 
-        updatedAddress.update(command);
+
+
+        updatedAddress.update(change);
 
         return parcel.isAssigned()
-                ? Optional.of(new OrderAddressUpdatedEvent(this.parcel.getId(), command.selectedAddress()))
+                ? Optional.of(new OrderAddressUpdatedEvent(this.parcel.getId(), selectedAddress))
                 : Optional.empty();
     }
 
@@ -158,9 +161,9 @@ public class Order {
         }
     }
 
-    public void updateParcelSection(ParcelSectionUpdateCommand command) {
+    public void updateParcelSection(String contents, ParcelStatus parcelStatus) {
         validateUpdatable();
 
-        this.parcel.updateSection(command);
+        this.parcel.updateSection(contents, parcelStatus);
     }
 }

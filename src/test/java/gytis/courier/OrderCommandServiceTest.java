@@ -1,5 +1,6 @@
 package gytis.courier;
 
+import gytis.courier.application.command.PlaceOrderCommand;
 import gytis.courier.application.port.in.activityLog.ActivityLogUseCase;
 import gytis.courier.application.port.in.payment.CreatePaymentUseCase;
 import gytis.courier.application.port.out.DomainEventPublisher;
@@ -12,7 +13,7 @@ import gytis.courier.domain.address.AddressDetails;
 import gytis.courier.domain.delivery.DeliveryOption;
 import gytis.courier.domain.event.OrderCanceledEvent;
 import gytis.courier.domain.order.*;
-import gytis.courier.exception.ResourceNotFoundException;
+import gytis.courier.domain.exception.ResourceNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;

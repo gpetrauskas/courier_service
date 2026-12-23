@@ -1,4 +1,4 @@
-package gytis.courier.exception;
+package gytis.courier.domain.exception;
 
 public class PaymentStateException extends RuntimeException {
     public PaymentStateException(String message) {

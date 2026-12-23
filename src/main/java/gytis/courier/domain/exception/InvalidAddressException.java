@@ -1,4 +1,4 @@
-package gytis.courier.exception;
+package gytis.courier.domain.exception;
 
 public class InvalidAddressException extends RuntimeException {
     public InvalidAddressException(String message) {

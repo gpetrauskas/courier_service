@@ -6,9 +6,9 @@ import gytis.courier.application.port.in.person.CourierCommandUseCase;
 import gytis.courier.domain.event.TaskAssignedEvent;
 import gytis.courier.domain.notification.NotificationTarget;
 import org.springframework.context.event.EventListener;
-import org.springframework.stereotype.Service;
+import org.springframework.stereotype.Component;
 
-@Service
+@Component
 public class TaskAssignedHandler {
     private final NotificationCommandUseCase notificationUseCase;
     private final CourierCommandUseCase courierUseCase;

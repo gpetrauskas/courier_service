@@ -1,160 +1,171 @@
-# Courier system
-## A full-stack courier system for managing parcel deliveries, courier tasks, customer support, notifications and role-based access control (customers, couriers, administrators)
+# Courier System
 
----
+A full-stack courier management system with three roles: customers place delivery orders, couriers work through assigned tasks, and admins manage everything. Built to practice hexagonal architecture and DDD, with real-time updates over WebSocket.
 
-## Tech Stack
-|           | Technologies                                      |
-|-------------|---------------------------------------------------|
-| Backend     | Java, Spring Boot, Spring Security, JPA/Hibernate |
-| Frontend    | Angular, TypeScript                               |
-| Database    | MySQL                                             |
-| Architecture | DDD, Hexagonal, Domain Events                     |
-| Infrastructure | Docker, Docker Compose                            |
+**Live demo:** not yet· **Demo logins:** see [Demo mode](#demo-mode)
 
----
+![Admin task page with live stat cards and activity log](docs/task_start.png)
+
+## Highlights
+
+- Hexagonal architecture with DDD: domain decoupled, dependencies point inward
+- Domain events, ones that must not be lost go through an outbox
+- Real-time dashboard cards, activity log and notifications over WebSocket (STOMP) with role based rules
+- JWT in HttpOnly cookies, single-use refresh tokens with reuse detection, CSRF protection
+
+## Tech stack
+
+|         | Technologies                                                      |
+|----------------|-------------------------------------------------------------------|
+| Backend        | Java 21, Spring Boot 3.5, Spring Security, Spring Data JPA / Hibernate |
+| Frontend       | Angular 18        |
+| Database       | MySQL 8.4                                                         |
+| Real-time      | WebSocket (STOMP)                                                 |
+| Architecture   | Hexagonal (ports and adapters), DDD, domain events, outbox        |
+| Infrastructure | Docker               |
 
 ## Architecture
 
 ### System overview
-![system2.png](docs/system2.png)
+![System overview](docs/system2.png)
 
 ### Backend architecture
-![architecture.png](docs/architecture.png)
+![Backend architecture](docs/architecture_diagram.png)
 
----
+The code is split into three packages:
 
-## Application preview
+- `adapter` (with `in` and `out`): 
+  - `.in`: WebSocket(STOMP), event handlers, REST controllers - depend on use-case interfaces (`application.port.in`)
+  - `.out`: JPA, JWT, notifications, WebSocket publisher, payment gateway(simulated) implement out-port interfaces (`application.port.out`)
+- `application` (with `port` and `service`):
+  - `.port.in`:  use case interfaces implemented by services
+  - `.port.out`: output port interfaces implemented by out-adapters (`adapter.out`)
+  - `.service`: implements `port.in`, depends on `port.out` and `domain`
+- `domain`: domain objects, value objects and domain events
 
-### Menu by role
-<p>
-    <img src="docs/user.png" width="20%" />
-    <img src="docs/admin.png" width="20%" />
-    <img src="docs/courier.png" width="20%" />
-</p>
+Domain objects record events, and services publish them through a `DomainEventPublisher` port. Events marked as outbox events are stored in the database and delivered by a scheduled processor, and the other events are delivered immediately.
 
-#### Role-based UI navigation for different roles
-
-### Order Creation
-<p>
-    <img src="docs/create-order-layers.png" width="35%" />
-    <img src="docs/order-review1.png" width="60%" />
-</p>
-
-#### Multi-step order creation flow with structured input and final confirmation review
-
-### Order Payment
-<p> <img src="docs/pay.png" width="50%" /></p>
-
-#### Payment selection using saved or new card methods
-
-### Task Creation
-<p><img src="docs/task-start.png" width="30%" /></p>
-<p><img src="docs/task-select-item.png" width="90%" /></p>
-<p><img src="docs/task-details.png" width="90%" /></p>
-#### Task lifecycle covering creation, item selection with failure tracking and final assignment view
-
-### Task (courier)
-
-<p><img src="docs/task-list-courier.png" width="90%" /> </p>
-<p><img src="docs/task-details-courier.png" width="90%" /> </p>
-
-#### Courier task view for assigned tasks and detailed view with item updates
-
-### Ticket (admin view)
-<img src="docs/ticket-details-admin.png" width="60%">
-
-#### Support ticket system with comments and admin controls
-
----
+More details: [ARCHITECTURE.md](ARCHITECTURE.md)
 
 ## Features
 
 ### Customer
-* Create delivery orders(parcel, address, delivery preferences)
-* Manage payment methods(tokenized cc storage or one-time payments)
+* Create delivery orders (parcel, address, delivery preferences)
+* Pay with saved card or one-time payment
 * View order history
 * Create support tickets and comments
+* Receive real-time notifications
 
 ### Courier
 * View assigned tasks
-* Update task item statuses
-* Add notes to items
-* Check-in after completing assigned work
+* Update task item statuses and add notes to items
+* Check-in after completing assigned task
+* Receive real-time notifications
 
 ### Administrator
-* Manage users and couriers
-* Manage delivery options(parcel size, weight, delivery preferences)
+* Manage users, couriers, delivery options, orders and support tickets
 * Create and assign tasks
-* Manage orders(partial editing of each order section)
-* Manage support tickets
 * Send notifications (individual or role-based)
+* Live task page: task counts and statistics by day, week or month, and activity log
 
----
 
-## Business Rules
+## Application preview
 
-### Task
-* A task can be completed only when all task items are in final stage (success or failure)
-* After courier check-in the admin finalize the task and parcel statuses are updated based on task item snapshots
-* Task items store parcel snapshots to preserve historical consistency
+### Order creation
+<img src="docs/create_order_layers.png" width="35%" />
 
-### Notifications
-* Role-based and user-specific notifications are supported
-* System events like task assignment, courier check-in and parcel failures sends notifications to relevant users
+*Multi-step order creation with a final view.*
 
-### Payments
-* Payment methods use token-based storage
-* Saved cc's store only provider token, last4 and expiration date
-* One-time payments store only transaction token
+### Task (courier)
+<img src="docs/task_details_courier.png" width="40%" />
 
-### Parcel Rules
-* Parcels accumulate pickup and delivery failure counts
-* After 3 failures admin alert is triggered requiring for manual intervention
+*Courier task details with item updates.*
 
----
+### Support Ticket (admin view)
+<img src="docs/admin_ticket_menu.png" width="70%" />
+<img src="docs/admin_ticket.png" width="70%" />
 
-## Security
-* JWT-based authentication with access and refresh tokens
-* Tokens stored in HttpOnly cookies
-* Stateless Spring Security with filter-based authentication
-* Role-based authorization using Spring Security
+*Tickets with comments and admin controls.*
 
----
+## Running with Docker
 
-## Running the Application
+Requirements: Docker and Docker Compose.
 
-### Requirements
-* Docker
-* Docker Compose
-
-### Setup
-1. Copy '.env.example' to '.env'
-2. Fill the required environment variables
-3. Generate a minimum 32 characters 'JWT_SECRET';
-
-### Start
+1. Copy the example file: `cp .env.example .env`
+2. Fill in `MYSQL_ROOT_PASSWORD` and `JWT_SECRET`. Generate the secret with `openssl rand -base64 64` (minimum 32 chars, 64 recommended).
+3. Start everything:
 
 ```bash
-docker compose up --build
+docker compose up --build #starts everything
+docker compose down #stop
+docker compose down -v #stop and reset the database(reseed demo data)
 ```
 
-### Application URLs
+4. Open http://localhost:8080
 
-|          | URL |
-|----------|-----|
-| Frontend | http://localhost:4200 |
-| Backend  | http://localhost:8080 |
+Only the frontend (nginx) is published. nginx proxies `/api` and the WebSocket endpoint to the backend, and the database and backend are reachable only inside the Docker network.
 
----
+On a server with HTTPS set `COOKIES_SECURE=true`.
 
-## Demo Accounts
+## Running for development
 
-### Demo accounts data loads on first run.
-| Role    | Email | Password |
-|---------| ----- | -------- |
-| Admin   | admin@example.com | pass123 |
-| Courier | courier@example.com | pass123 |
-| User | user@example.com | pass123 |
+Requirements: Java 21, Node 20/22, MySQL 8.4 running locally. The Maven wrapper (`./mvnw`) is included.
 
----
+1. Create an empty MySQL database.
+2. Set these environment variables in your IDE run configuration for `CourierProjectApplication`:
+   - `DB_URL`, for example `jdbc:mysql://localhost:3306/your-db`
+   - `DB_USERNAME` and `DB_PASSWORD`
+   - `JWT_SECRET` (at least 32 characters)
+   - `COOKIES_SECURE=false`
+   - `DEMO_MODE=false` for full access
+3. Run the backend. It listens on http://localhost:8080 and creates the tables on startup.
+4. Run the frontend:
+
+```bash
+cd frontend
+npm ci
+npm start
+```
+
+5. Open http://localhost:4200
+
+## Demo mode
+
+On the first start, when the database is empty, the app seeds demo data.
+With `DEMO_MODE=true`, banning, deleting, and password and email changes are disabled, and the app shows a message when one of them is attempted.
+
+| Role    | Email               | Password |
+|---------|---------------------|----------|
+| Admin   | admin@example.com   | pass123  |
+| Courier | courier@example.com | pass123  |
+| User    | user@example.com    | pass123  |
+
+## Security
+
+- JWT access tokens (15 minutes) and refresh tokens (2 days) are stored in HttpOnly cookies with `SameSite=Strict`. The `Secure` flag is controlled by `COOKIES_SECURE`.
+- Refresh tokens are stored server-side and are single-use. Reusing a used token revokes all tokens of that user.
+- A CSRF token cookie must be sent back in the `X-XSRF-TOKEN` header on state-changing requests.
+- Stateless Spring Security with a JWT filter, and role-based authorization with `@PreAuthorize`.
+- WebSocket subscriptions are checked against per-destination role rules, and destinations without a matching rule are rejected.
+- Paging endpoints accept only an allowlist of sort fields.
+
+## Business rules
+
+* Task items are made from parcel snapshots, so task keeps the parcel data as it was when it got assigned.
+* When every item in a task is done(success or failure) the task switches to returning and the courier heads back to base.
+* Back at base, the courier checks in.
+* After check-in, the admin completes the task, and the parcel statuses are updated from the item statuses.
+* Saved cards store only the provider token, the last four digits and the expiry date.
+* After 3 failed attempts on parcel, admin gets a notification that it needs manual attention.
+
+## Testing
+
+```bash
+./mvnw test
+```
+
+Unit tests cover the domain, services and WebSocket subscription rules. Integration tests cover login and payments.
+
+## Known limitations
+
+- If refresh cookie is missing on the logout request, server cant revoke JTI. Revocation needs refresh token to look up for JTI.

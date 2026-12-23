@@ -1,5 +1,6 @@
 package gytis.courier.domain.order;
 
+import gytis.courier.domain.address.AddressChange;
 import gytis.courier.domain.address.AddressDetails;
 
 public class OrderAddress {
@@ -12,15 +13,15 @@ public class OrderAddress {
 
     public AddressDetails getDetails() { return details; }
 
-    public void update(OrderAddressSectionUpdateCommand command) {
-        this.details = new AddressDetails(
-                (command.name() != null) ? command.name() : this.details.getName(),
-                (command.street() != null) ? command.street() : this.details.getStreet(),
-                (command.houseNumber() != null) ? command.houseNumber() : this.details.getHouseNumber(),
-                (command.flatNumber() != null) ? command.flatNumber() : this.details.getFlatNumber(),
-                (command.city() != null) ? command.city() : this.details.getCity(),
-                (command.postCode() != null) ? command.postCode() : this.details.getPostCode(),
-                (command.phoneNumber() != null) ? command.phoneNumber() : this.details.getPhoneNumber()
+    public void update(AddressChange change) {
+        this.details = AddressDetails.createValidated(
+                (change.name() != null) ? change.name() : this.details.getName(),
+                (change.street() != null) ? change.street() : this.details.getStreet(),
+                (change.houseNumber() != null) ? change.houseNumber() : this.details.getHouseNumber(),
+                (change.flatNumber() != null) ? change.flatNumber() : this.details.getFlatNumber(),
+                (change.city() != null) ? change.city() : this.details.getCity(),
+                (change.postCode() != null) ? change.postCode() : this.details.getPostCode(),
+                (change.phoneNumber() != null) ? change.phoneNumber() : this.details.getPhoneNumber()
         );
     }
 

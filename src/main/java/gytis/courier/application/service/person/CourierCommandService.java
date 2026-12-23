@@ -5,7 +5,7 @@ import gytis.courier.application.port.in.person.CourierCommandUseCase;
 import gytis.courier.application.port.out.person.CourierCommandPort;
 import gytis.courier.domain.activitylog.ActivityCategory;
 import gytis.courier.domain.person.Courier;
-import gytis.courier.exception.ResourceNotFoundException;
+import gytis.courier.domain.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

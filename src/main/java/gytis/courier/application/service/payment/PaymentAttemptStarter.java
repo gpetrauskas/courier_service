@@ -5,7 +5,7 @@ import gytis.courier.application.port.out.payment.PaymentCommandPort;
 import gytis.courier.domain.activitylog.ActivityCategory;
 import gytis.courier.domain.payment.Payment;
 import gytis.courier.domain.payment.ProviderType;
-import gytis.courier.exception.ResourceNotFoundException;
+import gytis.courier.domain.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;

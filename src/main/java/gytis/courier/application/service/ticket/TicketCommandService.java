@@ -12,8 +12,10 @@ import gytis.courier.application.port.out.websocket.WebSocketPublisherPort;
 import gytis.courier.domain.activitylog.ActivityCategory;
 import gytis.courier.domain.ticket.Ticket;
 import gytis.courier.domain.ticket.TicketComment;
-import gytis.courier.exception.ResourceNotFoundException;
+import gytis.courier.domain.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
+
+import java.util.Objects;
 
 @Service
 public class TicketCommandService implements TicketCommandUseCase {
@@ -31,7 +33,9 @@ public class TicketCommandService implements TicketCommandUseCase {
 
     @Override
     public Long create(CreateTicketCommand command) {
-        Ticket ticket = Ticket.create(command);
+        Objects.requireNonNull(command);
+
+        Ticket ticket = Ticket.create(command.title(), command.description(), command.ticketPriority(), command.personId());
         Ticket withIdTicket = port.create(ticket);
 
         logUseCase.saveLog("USER", ActivityCategory.TICKET, "ticket created", "User #" + command.personId() + " created new Ticket #" + withIdTicket.getId() + " priority " + ticket.getPriority());

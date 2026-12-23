@@ -1,9 +1,5 @@
 package gytis.courier.domain.address;
 
-import gytis.courier.application.command.PartialAddressUpdateCommand;
-
-import java.util.Objects;
-
 public class Address {
     private Long id;
     private Long userId;
@@ -35,17 +31,17 @@ public class Address {
     public AddressDetails getDetails() { return details; }
     public void updateAddress(AddressDetails details) { this.details = details; }
 
-    public void partialUpdate(PartialAddressUpdateCommand update) {
-        Objects.requireNonNull(update);
+    public void partialUpdate(String name, String street, String houseNumber, String flatNumber,
+                              String city, String postCode, String phoneNumber) {
 
         AddressDetails newDetails = AddressDetails.createValidated(
-                keepOldIfNull(update.name(), details.getName()),
-                keepOldIfNull(update.street(), details.getStreet()),
-                keepOldIfNull(update.houseNumber(), details.getHouseNumber()),
-                keepOldIfNull(update.flatNumber(), details.getFlatNumber()),
-                keepOldIfNull(update.city(), details.getCity()),
-                keepOldIfNull(update.postCode(), details.getPostCode()),
-                keepOldIfNull(update.phoneNumber(), details.getPhoneNumber())
+                keepOldIfNull(name, details.getName()),
+                keepOldIfNull(street, details.getStreet()),
+                keepOldIfNull(houseNumber, details.getHouseNumber()),
+                keepOldIfNull(flatNumber, details.getFlatNumber()),
+                keepOldIfNull(city, details.getCity()),
+                keepOldIfNull(postCode, details.getPostCode()),
+                keepOldIfNull(phoneNumber, details.getPhoneNumber())
         );
 
         updateAddress(newDetails);

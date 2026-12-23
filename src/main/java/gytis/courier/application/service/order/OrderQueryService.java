@@ -15,7 +15,7 @@ import gytis.courier.domain.order.OrderStatus;
 import gytis.courier.domain.order.ParcelStatus;
 import gytis.courier.domain.payment.PaymentStatus;
 import gytis.courier.domain.task.TaskType;
-import gytis.courier.exception.ResourceNotFoundException;
+import gytis.courier.domain.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.util.HashSet;

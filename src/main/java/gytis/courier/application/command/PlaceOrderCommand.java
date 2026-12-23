@@ -1,4 +1,4 @@
-package gytis.courier.domain.order;
+package gytis.courier.application.command;
 
 import gytis.courier.application.service.order.AddressInput;
 

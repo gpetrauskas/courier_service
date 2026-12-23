@@ -5,7 +5,7 @@ import gytis.courier.application.service.order.AddressInput;
 import gytis.courier.domain.address.Address;
 import gytis.courier.domain.address.AddressDetails;
 import gytis.courier.domain.order.OrderAddress;
-import gytis.courier.exception.ResourceNotFoundException;
+import gytis.courier.domain.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 
 @Service

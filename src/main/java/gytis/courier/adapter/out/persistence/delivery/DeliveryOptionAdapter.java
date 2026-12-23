@@ -4,7 +4,7 @@ import gytis.courier.application.port.out.delivery.DeliveryOptionCommandPort;
 import gytis.courier.application.port.out.delivery.DeliveryOptionQueryPort;
 import gytis.courier.application.readmodel.deliveryoption.DeliveryOptionReadModel;
 import gytis.courier.domain.delivery.DeliveryOption;
-import gytis.courier.exception.ResourceNotFoundException;
+import gytis.courier.domain.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 

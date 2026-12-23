@@ -1,9 +1,8 @@
 package gytis.courier.domain.person;
 
-import gytis.courier.application.command.UserSelfEditCommand;
 import gytis.courier.domain.payment.ProviderType;
 import gytis.courier.domain.payment.method.PaymentMethod;
-import gytis.courier.exception.ResourceNotFoundException;
+import gytis.courier.domain.exception.ResourceNotFoundException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -53,19 +52,15 @@ public class User extends Person {
                 .toList();
     }
 
-    public void selfUpdate(UserSelfEditCommand command) {
-        Objects.requireNonNull(command);
-        System.out.println("cia addressid: " + command.defaultAddressId());
-
-        if (command.phoneNumber() != null) updatePhoneNumber(command.phoneNumber());
-        if (command.defaultAddressId() != null) updateDefaultAddress(command.defaultAddressId());
-        if (command.subscribed() != null) this.subscribed = command.subscribed();
+    public void selfUpdate(PhoneNumber phoneNumber, Long defaultAddressId, Boolean subscribed) {
+        if (phoneNumber != null) updatePhoneNumber(phoneNumber);
+        if (defaultAddressId != null) updateDefaultAddress(defaultAddressId);
+        if (subscribed != null) this.subscribed = subscribed;
 
     }
 
     public void updateDefaultAddress(Long id) {
         Objects.requireNonNull(id);
-        System.out.println("cia id addr " + id);
         this.defaultAddressId = id;
     }
 

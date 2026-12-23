@@ -27,7 +27,7 @@ import gytis.courier.application.readmodel.task.CTaskReadModel;
 import gytis.courier.application.service.order.AddressInput;
 import gytis.courier.application.service.task.UpdateItemStatusCommand;
 import gytis.courier.domain.order.ParcelStatus;
-import gytis.courier.domain.order.PlaceOrderCommand;
+import gytis.courier.application.command.PlaceOrderCommand;
 import gytis.courier.domain.person.Role;
 import gytis.courier.domain.task.TaskType;
 import gytis.courier.domain.ticket.TicketPriority;

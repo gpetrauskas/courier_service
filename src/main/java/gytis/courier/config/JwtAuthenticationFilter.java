@@ -36,6 +36,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                                     @Nonnull FilterChain filterChain)  throws ServletException, IOException {
         String token = CookieReader.getToken(request, "jwt");
 
+        logger.info("filter: uri={} tokenPresent={}", request.getRequestURI(), StringUtils.hasText(token));
+
         if (request.getRequestURI().equals("/api/auth/refresh")) {
             filterChain.doFilter(request, response);
             return;

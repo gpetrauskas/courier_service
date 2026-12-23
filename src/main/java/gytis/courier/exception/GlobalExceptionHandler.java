@@ -2,6 +2,7 @@ package gytis.courier.exception;
 
 import gytis.courier.adapter.in.rest.common.ApiResponse;
 import gytis.courier.adapter.in.rest.common.ApiResponseType;
+import gytis.courier.domain.exception.*;
 import jakarta.validation.ValidationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -70,7 +71,7 @@ public class GlobalExceptionHandler {
         return errorResponse(ex.getMessage(), HttpStatus.BAD_REQUEST, "error");
     }
 
-    @ExceptionHandler({UserNotFoundException.class, ResourceNotFoundException.class})
+    @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ApiResponse> handleNotFoundException(RuntimeException ex) {
         logger.error("Resource not found: {}", ex.getMessage());
         return errorResponse(ex.getMessage(), HttpStatus.NOT_FOUND, "error");

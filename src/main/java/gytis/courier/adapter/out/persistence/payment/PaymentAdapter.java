@@ -8,7 +8,6 @@ import gytis.courier.domain.payment.Payment;
 import gytis.courier.domain.payment.PaymentAttempt;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 

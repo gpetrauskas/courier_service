@@ -4,7 +4,7 @@ import gytis.courier.application.port.in.parcel.ParcelQueryUseCase;
 import gytis.courier.application.port.out.parcel.ParcelQueryPort;
 import gytis.courier.application.readmodel.parcel.AvailableParcelsCountReadModel;
 import gytis.courier.domain.order.ParcelStatus;
-import gytis.courier.exception.ResourceNotFoundException;
+import gytis.courier.domain.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;

@@ -4,7 +4,7 @@ import gytis.courier.application.port.out.address.AddressQueryPort;
 import gytis.courier.application.readmodel.address.AddressReadModel;
 import gytis.courier.domain.address.Address;
 import gytis.courier.application.port.out.address.AddressPersistencePort;
-import gytis.courier.exception.ResourceNotFoundException;
+import gytis.courier.domain.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 

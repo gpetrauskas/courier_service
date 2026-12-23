@@ -1,8 +1,7 @@
 package gytis.courier.domain.ticket;
 
-import gytis.courier.application.command.CreateTicketCommand;
-import gytis.courier.exception.ResourceNotFoundException;
-import gytis.courier.exception.TicketClosedException;
+import gytis.courier.domain.exception.ResourceNotFoundException;
+import gytis.courier.domain.exception.TicketClosedException;
 
 import java.time.LocalDateTime;
 import java.util.*;
@@ -21,12 +20,12 @@ public class Ticket {
 
     protected Ticket() {}
 
-    public static Ticket create(CreateTicketCommand command) {
+    public static Ticket create(String title, String description, TicketPriority priority, Long personId) {
         Ticket ticket = new Ticket();
-        ticket.title = Objects.requireNonNull(command.title());
-        ticket.description = Objects.requireNonNull(command.description());
-        ticket.priority = Objects.requireNonNull(command.ticketPriority());
-        ticket.createdBy = Objects.requireNonNull(command.personId());
+        ticket.title = Objects.requireNonNull(title);
+        ticket.description = Objects.requireNonNull(description);
+        ticket.priority = Objects.requireNonNull(priority);
+        ticket.createdBy = Objects.requireNonNull(personId);
         ticket.status = TicketStatus.OPEN;
         ticket.createdAt = LocalDateTime.now();
 

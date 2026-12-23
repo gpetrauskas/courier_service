@@ -1,4 +1,4 @@
-package gytis.courier.exception;
+package gytis.courier.domain.exception;
 
 public class ResourceNotFoundException extends RuntimeException {
     public ResourceNotFoundException(String message) {

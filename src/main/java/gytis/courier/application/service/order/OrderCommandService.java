@@ -14,8 +14,8 @@ import gytis.courier.domain.event.OrderCanceledEvent;
 import gytis.courier.domain.order.Order;
 import gytis.courier.domain.order.OrderAddress;
 import gytis.courier.domain.order.Parcel;
-import gytis.courier.domain.order.PlaceOrderCommand;
-import gytis.courier.exception.ResourceNotFoundException;
+import gytis.courier.application.command.PlaceOrderCommand;
+import gytis.courier.domain.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

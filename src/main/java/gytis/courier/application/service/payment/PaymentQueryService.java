@@ -3,7 +3,7 @@ package gytis.courier.application.service.payment;
 import gytis.courier.application.port.in.payment.PaymentQueryUseCase;
 import gytis.courier.application.port.out.payment.PaymentQueryPort;
 import gytis.courier.application.readmodel.payment.UserPaymentSummaryReadModel;
-import gytis.courier.exception.ResourceNotFoundException;
+import gytis.courier.domain.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 
 @Service
