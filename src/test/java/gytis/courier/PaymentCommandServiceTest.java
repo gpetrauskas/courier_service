@@ -3,11 +3,11 @@ package gytis.courier;
 import gytis.courier.application.command.CreditCardCommand;
 import gytis.courier.application.command.PaymentCommand;
 import gytis.courier.application.port.in.activityLog.ActivityLogUseCase;
+import gytis.courier.application.port.in.paymentmethod.PaymentMethodDomainQueryUseCase;
 import gytis.courier.application.port.in.person.SaveNewPaymentMethodUseCase;
 import gytis.courier.application.port.out.DomainEventPublisher;
 import gytis.courier.application.port.out.PaymentProcessorGateway;
 import gytis.courier.application.port.out.payment.PaymentCommandPort;
-import gytis.courier.application.port.out.paymentmethod.PaymentMethodCommandPort;
 import gytis.courier.application.readmodel.payment.PayReadModel;
 import gytis.courier.application.result.PaymentResult;
 import gytis.courier.application.service.payment.PaymentAttemptStarter;
@@ -48,7 +48,7 @@ public class PaymentCommandServiceTest {
     @Mock
     private SaveNewPaymentMethodUseCase newPaymentMethodUseCase;
     @Mock
-    private PaymentMethodCommandPort methodCommandPort;
+    private PaymentMethodDomainQueryUseCase domainQueryUseCase;
     @Mock
     private PaymentMethodFactory paymentMethodFactory;
     @Mock
@@ -69,7 +69,7 @@ public class PaymentCommandServiceTest {
         CreditCard ccMethod = CreditCard.recover(4L, true, "tok_123123", "1234", "12/29", "me");
         PaymentResult result = new PaymentResult(ProviderType.CREDIT_CARD, "tx_id_123", true, null, true, "tok_321");
 
-        when(methodCommandPort.findByIdAndUserId(paymentCommandExisting.existingMethodId(), paymentCommandExisting.userId())).thenReturn(Optional.of(ccMethod));
+        when(domainQueryUseCase.findByIdAndUserId(paymentCommandExisting.existingMethodId(), paymentCommandExisting.userId())).thenReturn(ccMethod);
         when(attemptStarter.start(paymentCommandExisting.orderId(), ccMethod.providerType())).thenReturn(payment);
         when(processorFactory.getProcessor(ccMethod)).thenReturn(paymentProcessorGateway);
         when(paymentProcessorGateway.process(ccMethod, paymentCommandExisting.cvc())).thenReturn(result);
@@ -79,7 +79,7 @@ public class PaymentCommandServiceTest {
 
         verify(paymentCommandPort).update(payment);;
         verify(eventPublisher).publish(any(PaymentConfirmedEvent.class));
-        verify(methodCommandPort).findByIdAndUserId(paymentCommandExisting.existingMethodId(), paymentCommandExisting.userId());
+        verify(domainQueryUseCase).findByIdAndUserId(paymentCommandExisting.existingMethodId(), paymentCommandExisting.userId());
         verify(newPaymentMethodUseCase, never()).save(anyLong(), any(), anyString());
         verify(paymentMethodFactory, never()).from(paymentCommand.command());
 
@@ -105,7 +105,7 @@ public class PaymentCommandServiceTest {
         verify(paymentCommandPort).update(payment);;
         verify(eventPublisher).publish(any(PaymentConfirmedEvent.class));
         verify(newPaymentMethodUseCase).save(paymentCommand.userId(), ccMethod, result.token());
-        verify(methodCommandPort, never()).findByIdAndUserId(anyLong(), anyLong());
+        verify(domainQueryUseCase, never()).findByIdAndUserId(anyLong(), anyLong());
 
         assertEquals(result.transactionId(), payReadModel.transactionId());
     }

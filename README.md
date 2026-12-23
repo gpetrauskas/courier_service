@@ -45,7 +45,7 @@ The code is split into three packages:
 
 Domain objects record events, and services publish them through a `DomainEventPublisher` port. Events marked as outbox events are stored in the database and delivered by a scheduled processor, and the other events are delivered immediately.
 
-More details: [ARCHITECTURE.md](ARCHITECTURE.md)
+Architecture decisions: [ARCHITECTURE.md](ARCHITECTURE.md)
 
 ## Features
 
