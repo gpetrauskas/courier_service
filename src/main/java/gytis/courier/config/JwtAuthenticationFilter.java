@@ -14,6 +14,7 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -38,7 +39,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         logger.info("filter: uri={} tokenPresent={}", request.getRequestURI(), StringUtils.hasText(token));
 
-        if (request.getRequestURI().equals("/api/auth/refresh")) {
+        if (request.getRequestURI().equals("/api/auth/refresh") ||
+                request.getRequestURI().equals("/api/auth") && request.getMethod().equals(HttpMethod.POST.toString())
+        ) {
             filterChain.doFilter(request, response);
             return;
         }
