@@ -32,12 +32,17 @@ import gytis.courier.domain.person.Role;
 import gytis.courier.domain.task.TaskType;
 import gytis.courier.domain.ticket.TicketPriority;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 @Component
 public class DataInitializer implements CommandLineRunner {
@@ -76,9 +81,13 @@ public class DataInitializer implements CommandLineRunner {
     private Long adminId;
     private Long paidOrder1;
     private Long paidOrder2;
+    @Value("${demo.mode}")
+    private boolean demoMode;
 
-
-
+    @Autowired
+    private TransactionTemplate transactionTemplate;
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
     @Override
     public void run(String... args) throws Exception {
@@ -96,8 +105,41 @@ public class DataInitializer implements CommandLineRunner {
             // user create a test ticket. comment on it. admin replay
             seedTickets();
         }
-
     }
+
+    @Scheduled(fixedRate = 12, timeUnit = TimeUnit.HOURS, initialDelay = 12)
+    public void resetAndReseed() {
+        if (!demoMode) {
+            return;
+        }
+
+        wipeDatabase();
+
+        try {
+            run();
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private void wipeDatabase() {
+        transactionTemplate.executeWithoutResult(t -> {
+            List<String> tables = jdbcTemplate.queryForList(
+                    "SELECT table_name FROM information_schema.tables WHERE table_schema = DATABASE();",
+                    String.class
+            );
+
+            jdbcTemplate.execute("SET FOREIGN_KEY_CHECKS = 0");
+            for (String table : tables) {
+                System.out.println("deleting table: " + table);
+                jdbcTemplate.execute("TRUNCATE TABLE `" + table + "`");
+                System.out.println(table + " deleted");
+            }
+
+            jdbcTemplate.execute("SET FOREIGN_KEY_CHECKS = 1");
+        });
+    }
+
 
     private void seedTickets() {
         // user creates a ticket
@@ -260,4 +302,5 @@ public class DataInitializer implements CommandLineRunner {
         PaymentCommand c = new PaymentCommand(userId, orderId, existingPaymentMethodId, newPaymentMethod, cvc);
         pay.pay(c);
     }
+
 }
